@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Game Overlay Auto Translator</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #38bdf8;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    }
+    h1 {
+      font-size: 1.2rem;
+      margin: 0 0 6px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .badge {
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    p.desc {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .control-group {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    label {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+    }
+    input[type="range"], select {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    select {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid #334155;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+    .preview-box {
+      background: rgba(0, 0, 0, 0.75);
+      border: 1px dashed #475569;
+      border-radius: 12px;
+      padding: 14px;
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+    }
+    #previewEn {
+      font-size: 0.76rem;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+    #previewTh {
+      font-size: 16px;
+      color: #ffffff;
+      line-height: 1.45;
+    }
+    .btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #0f172a;
+    }
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+    .status-log {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      background: #0b1120;
+      padding: 12px;
+      border-radius: 10px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>
+        <span>แปลเกมทับหน้าจอ</span>
+        <span id="envBadge" class="badge">พร้อมใช้งาน</span>
+      </h1>
+      <p class="desc">
+        แปลภาษาอังกฤษเป็นไทยอัตโนมัติแบบออฟไลน์ (ML Kit) แถบคำแปลแตะทะลุลงเกมได้ 100% เล่นเกมต่อได้ไม่สะดุด
+      </p>
+    </div>
+
+    <div class="card">
+      <label style="margin-bottom:8px;">ตัวอย่างแถบคำแปล (แตะทะลุลงเกมได้)</label>
+      <div id="previewBox" class="preview-box">
+        <div id="previewEn">Press any button to continue...</div>
+        <div id="previewTh">กดปุ่มใดก็ได้เพื่อดำเนินการต่อ...</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="control-group" style="margin-top:0;">
+        <label>โซนสแกนข้อความในเกม</label>
+        <select id="scanZone">
+          <option value="bottom">ครึ่งล่างหน้าจอ (ซับไตเติล / บทสนทนา)</option>
+          <option value="top">ครึ่งบนหน้าจอ (แจ้งเตือน / ภารกิจ)</option>
+          <option value="full">ทั้งหน้าจอ (กินแรงเครื่องมากขึ้น)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label>
+          <span>ความถี่การสแกน</span>
+          <span id="intervalVal">800 ms</span>
+        </label>
+        <input type="range" id="intervalRange" min="400" max="2000" step="100" value="800" />
+      </div>
+
+      <div class="control-group">
+        <label>
+          <span>ขนาดตัวอักษรคำแปล</span>
+          <span id="fontVal">16 sp</span>
+        </label>
+        <input type="range" id="fontRange" min="12" max="28" step="1" value="16" />
+      </div>
+
+      <div class="control-group">
+        <label>
+          <span>ความทึบพื้นหลังคำแปล</span>
+          <span id="opacityVal">70%</span>
+        </label>
+        <input type="range" id="opacityRange" min="0" max="100" step="5" value="70" />
+      </div>
+    </div>
+
+    <button id="startBtn" class="btn btn-primary">▶ เริ่มแปลทับหน้าจอเกม</button>
+    <button id="stopBtn" class="btn btn-danger">■ ปิดแถบแปลภาษา</button>
+
+    <div id="statusLog" class="status-log">
+      วิธีใช้: กดปุ่มเริ่ม → เลือก "ทั้งหน้าจอ (Entire screen)" → สลับเข้าเกมได้ทันที<br>
+      (แตะปุ่มลอยมุมขวาบนเพื่อพักชั่วคราว / กดค้างเพื่อปิด)
+    </div>
+  </div>
+
+  <script>
+    const scanZone = document.getElementById('scanZone');
+    const intervalRange = document.getElementById('intervalRange');
+    const fontRange = document.getElementById('fontRange');
+    const opacityRange = document.getElementById('opacityRange');
+    const previewBox = document.getElementById('previewBox');
+    const previewTh = document.getElementById('previewTh');
+    const statusLog = document.getElementById('statusLog');
+    const envBadge = document.getElementById('envBadge');
+
+    const hasBridge = typeof window.AndroidOverlay !== 'undefined';
+    if (!hasBridge) {
+      envBadge.textContent = 'โหมดตัวอย่าง';
+    }
+
+    function getConfig() {
+      return {
+        zone: scanZone.value,
+        intervalMs: Number(intervalRange.value),
+        fontSize: Number(fontRange.value),
+        bgOpacity: Number(opacityRange.value) / 100
+      };
+    }
+
+    function updatePreview() {
+      const cfg = getConfig();
+      document.getElementById('intervalVal').textContent = cfg.intervalMs + ' ms';
+      document.getElementById('fontVal').textContent = cfg.fontSize + ' sp';
+      document.getElementById('opacityVal').textContent = Math.round(cfg.bgOpacity * 100) + '%';
+      previewTh.style.fontSize = cfg.fontSize + 'px';
+      previewBox.style.background = `rgba(0, 0, 0, ${cfg.bgOpacity})`;
+
+      if (hasBridge && window.AndroidOverlay.updateConfig) {
+        window.AndroidOverlay.updateConfig(JSON.stringify(cfg));
+      }
+    }
+
+    [scanZone, intervalRange, fontRange, opacityRange].forEach(el => {
+      el.addEventListener('input', updatePreview);
+    });
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+      if (hasBridge) {
+        statusLog.textContent = 'กำลังตรวจสอบสิทธิ์และเริ่มระบบแปลทับหน้าจอ...';
+        window.AndroidOverlay.startOverlay(JSON.stringify(getConfig()));
+      } else {
+        statusLog.textContent = 'กรุณาเปิดไฟล์นี้ผ่านตัวแอป APK ที่ติดตั้งบน Android';
+      }
+    });
+
+    document.getElementById('stopBtn').addEventListener('click', () => {
+      if (hasBridge) {
+        window.AndroidOverlay.stopOverlay();
+        statusLog.textContent = 'ปิดระบบแปลทับหน้าจอแล้ว';
+      }
+    });
+
+    window.onNativeStatus = function(msg) {
+      statusLog.textContent = msg;
+    };
+
+    updatePreview();
+  </script>
+</body>
+</html>
